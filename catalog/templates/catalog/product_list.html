@@ -1,0 +1,36 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Магазин "Тропа"</title>
+    <link rel="stylesheet" href="{% static 'catalog/style.css' %}">
+    <link rel="icon" href="{% static 'catalog/app.ico' %}">
+</head>
+<body>
+<header class="catalog-header">
+    <img src="{% static 'catalog/logo.png' %}" alt="">
+    <h1>Магазин "Тропа"</h1>
+</header>
+<ul class="product-list">
+    {% for product in products %}
+    <li class="product-card {% if product.total_stock <= 3 %} low-stock{% endif %}">
+        {% if product.image %}
+        <img src="{% static 'catalog/Images/'|add:product.image %}"
+             alt="{{ product.productname }}">
+        {% else %}
+        <img src="{% static 'catalog/picture.png' %}"
+             alt="{{ product.productname }}">
+        {% endif %}
+        <div>
+            <h2>{{ product.productionid.production }} | {{ product.productname }}</h2>
+            <p>{{ product.subctegoryid.categoryid.category }}</p>
+            <p>Остаток: {{ product.total_stock }} шт. ({{ product.stock_status }})</p>
+            <p>Состав: {{ product.composition }}</p>
+            <p>Цена: {{ product.final_price|floatformat:2 }} ₽</p>
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+</body>
+</html>
