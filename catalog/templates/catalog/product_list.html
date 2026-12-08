@@ -1,36 +1,47 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>Магазин "Тропа"</title>
-    <link rel="stylesheet" href="{% static 'catalog/style.css' %}">
-    <link rel="icon" href="{% static 'catalog/app.ico' %}">
-</head>
-<body>
-<header class="catalog-header">
-    <img src="{% static 'catalog/logo.png' %}" alt="">
-    <h1>Магазин "Тропа"</h1>
-</header>
-<ul class="product-list">
-    {% for product in products %}
-    <li class="product-card {% if product.total_stock <= 3 %} low-stock{% endif %}">
-        {% if product.image %}
-        <img src="{% static 'catalog/Images/'|add:product.image %}"
-             alt="{{ product.productname }}">
-        {% else %}
-        <img src="{% static 'catalog/picture.png' %}"
-             alt="{{ product.productname }}">
-        {% endif %}
-        <div>
-            <h2>{{ product.productionid.production }} | {{ product.productname }}</h2>
-            <p>{{ product.subctegoryid.categoryid.category }}</p>
-            <p>Остаток: {{ product.total_stock }} шт. ({{ product.stock_status }})</p>
-            <p>Состав: {{ product.composition }}</p>
-            <p>Цена: {{ product.final_price|floatformat:2 }} ₽</p>
+{% extends 'catalog/base.html' %}
+{% load static l10n %}
+{% block scripts %}
+    {% if shop_user %}<script src="{% static 'catalog/catalog.js' %}" defer></script>{% endif %}
+{% endblock %}
+{% block content %}
+    {% if shop_user %}
+        <div class="panel filters">
+            <label>Поиск товара <input type="search" id="product-search" placeholder="Название или описание"></label>
+            <label>Категория
+                <select id="product-category">
+                    <option value="">Все категории</option>
+                    {% for category in categories %}
+                        <option value="{{ category.pk }}">{{ category.category }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Сортировка
+                <select id="product-sort">
+                    <option value="">По умолчанию</option>
+                    <option value="asc">По возрастанию цены</option>
+                    <option value="desc">По убыванию цены</option>
+                </select>
+            </label>
         </div>
-    </li>
-    {% endfor %}
-</ul>
-</body>
-</html>
+        <p id="no-products" role="status" hidden>Товары не найдены. Измените запрос или выберите другую категорию.</p>
+    {% endif %}
+    <ul class="product-list" id="product-list">
+        {% for product in products %}
+            <li class="product-card{% if product.total_stock <= 3 %} low-stock{% endif %}"
+                {% if shop_user %}data-name="{{ product.productname }}" data-description="{{ product.description|default_if_none:'' }}" data-category="{{ product.subctegoryid.categoryid_id }}" data-price="{{ product.final_price|unlocalize }}"{% endif %}>
+                {% include 'catalog/product_image.html' %}
+                <div>
+                    <h2>
+                        {% if shop_user %}<a class="product-link" href="{% url 'product_detail' product.pk %}">{% endif %}
+                        {{ product.productionid.production }} | {{ product.productname }}
+                        {% if shop_user %}</a>{% endif %}
+                    </h2>
+                    <p>{{ product.subctegoryid.categoryid.category }}</p>
+                    <p>Остаток: {{ product.total_stock }} шт. ({{ product.stock_status }})</p>
+                    <p>Материал: {{ product.composition }}</p>
+                    <p>Цена: {{ product.final_price|floatformat:2 }} ₽</p>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'catalog/base.html' %}
+{% block title %}{{ product.productname }} — Тропа{% endblock %}
+{% block heading %}{{ product.productname }}{% endblock %}
+{% block content %}
+    <p><a href="{% url 'products' %}">← Назад в каталог</a></p>
+    <section class="product-card detail-card">
+        {% include 'catalog/product_image.html' %}
+        <div>
+            <p>Производитель: {{ product.productionid.production }}</p>
+            <p>Категория: {{ product.subctegoryid.categoryid.category }}</p>
+            <p>Материал: {{ product.composition }}</p>
+            <p>{{ product.description }}</p>
+            <p><strong>Цена: {{ price|floatformat:2 }} ₽</strong></p>
+        </div>
+    </section>
+    <h2>Остатки по исполнениям</h2>
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th scope="col">Исполнение</th><th scope="col">В наличии, шт.</th></tr></thead>
+            <tbody>
+                {% for item in stock_items %}
+                    <tr><td>{{ item.variantid.variants }}</td><td>{{ item.quantityfororder }}</td></tr>
+                {% empty %}
+                    <tr><td colspan="2">Исполнения отсутствуют.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if available_items %}
+        <form method="post" class="panel filters">
+            {% csrf_token %}
+            <label>Исполнение
+                <select name="stock_item" required>
+                    {% for item in available_items %}
+                        <option value="{{ item.pk }}">{{ item.variantid.variants }} ({{ item.quantityfororder }} шт.)</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Количество <input type="number" name="quantity" value="1" min="1" step="1" required></label>
+            <button type="submit">Добавить в корзину</button>
+        </form>
+    {% else %}
+        <p class="notice" role="status">ⓘ Товара нет в наличии. Вернитесь в каталог и выберите другую модель.</p>
+    {% endif %}
+{% endblock %}

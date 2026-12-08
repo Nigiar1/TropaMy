@@ -1,0 +1,6 @@
+{% load static %}
+{% if product.image %}
+    <img src="{% static 'catalog/Images/'|add:product.image %}" alt="{{ product.productname }}">
+{% else %}
+    <img src="{% static 'catalog/picture.png' %}" alt="Фото товара отсутствует">
+{% endif %}

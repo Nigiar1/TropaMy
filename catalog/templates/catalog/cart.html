@@ -1,0 +1,57 @@
+{% extends 'catalog/base.html' %}
+{% block title %}Корзина — Тропа{% endblock %}
+{% block heading %}Корзина{% endblock %}
+{% block content %}
+    <p><a href="{% url 'products' %}">← Продолжить выбор товаров</a></p>
+    {% if lines %}
+        <div class="table-scroll">
+            <table>
+                <thead><tr><th scope="col">Товар и исполнение</th><th scope="col">Цена за шт.</th><th scope="col">Количество</th><th scope="col">Сумма</th></tr></thead>
+                <tbody>
+                    {% for line in lines %}
+                        <tr>
+                            <td><a href="{% url 'product_detail' line.stock_item.productnameid_id %}">{{ line.stock_item.productnameid.productname }}</a> · {{ line.stock_item.variantid.variants }}</td>
+                            <td>{{ line.price|floatformat:2 }} ₽</td>
+                            <td>
+                                <form method="post" class="actions">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="stock_item" value="{{ line.stock_item.pk }}">
+                                    <input aria-label="Количество · {{ line.stock_item.productnameid.productname }}" type="number" name="quantity" min="1" step="1" value="{{ line.quantity }}" required>
+                                    <button type="submit" name="action" value="update" class="secondary">Изменить</button>
+                                    <button type="submit" name="action" value="remove" class="secondary" formnovalidate>Убрать</button>
+                                </form>
+                                {% if line.quantity > line.stock_item.quantityfororder %}
+                                    <small>Доступно {{ line.stock_item.quantityfororder }} шт. Измените количество.</small>
+                                {% endif %}
+                            </td>
+                            <td>{{ line.total|floatformat:2 }} ₽</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p><strong>Итого: {{ total|floatformat:2 }} ₽</strong></p>
+        <div class="actions">
+            <form method="post" action="{% url 'checkout' %}" class="actions">
+                {% csrf_token %}
+                {% if is_shop_staff %}
+                    <label>Клиент
+                        <select name="customer" required>
+                            <option value="">Выберите клиента</option>
+                            {% for customer in customers %}
+                                <option value="{{ customer.pk }}">{{ customer.lastname }} {{ customer.name }} {{ customer.surname }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                {% endif %}
+                <button type="submit">Подтвердить заказ</button>
+            </form>
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" name="action" value="cancel" class="secondary">Отменить заказ</button>
+            </form>
+        </div>
+    {% else %}
+        <p>Корзина пуста.</p>
+    {% endif %}
+{% endblock %}

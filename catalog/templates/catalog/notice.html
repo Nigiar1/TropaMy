@@ -1,0 +1,10 @@
+{% extends 'catalog/base.html' %}
+{% block title %}{{ title }} — Тропа{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+{% block content %}
+    <div class="notice error" role="alert">
+        <strong>⚠ Ошибка</strong>
+        <p>{{ detail }}</p>
+    </div>
+    <p><a href="{% url 'products' %}">Вернуться в каталог</a></p>
+{% endblock %}

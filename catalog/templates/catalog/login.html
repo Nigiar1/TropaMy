@@ -1,0 +1,14 @@
+{% extends 'catalog/base.html' %}
+{% block title %}Вход в магазин «Тропа»{% endblock %}
+{% block heading %}Вход в магазин «Тропа»{% endblock %}
+{% block content %}
+    <form method="post" class="panel login-form">
+        {% csrf_token %}
+        <label for="login">Логин</label>
+        <input id="login" type="text" name="login" value="{{ login }}" autocomplete="username" required autofocus>
+        <div class="actions">
+            <button type="submit">Войти</button>
+            <a href="{% url 'products' %}">Вернуться в каталог</a>
+        </div>
+    </form>
+{% endblock %}

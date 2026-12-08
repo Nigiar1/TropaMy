@@ -1,0 +1,40 @@
+{% extends 'catalog/base.html' %}
+{% block title %}Заказ №{{ order.ordernumber }} — Тропа{% endblock %}
+{% block heading %}Заказ №{{ order.ordernumber }}{% endblock %}
+{% block content %}
+    <p><a href="{% if is_shop_staff %}{% url 'orders' %}{% else %}{% url 'products' %}{% endif %}">← {% if is_shop_staff %}К списку заказов{% else %}В каталог{% endif %}</a></p>
+    <p>Клиент: {{ order.userid.lastname }} {{ order.userid.name }} {{ order.userid.surname }}</p>
+    {% if is_shop_admin %}
+        <form method="post" action="{% url 'order_date' order.pk %}" class="actions">
+            {% csrf_token %}
+            <label>Дата заказа <input type="date" name="date" value="{{ date_value }}" required></label>
+            <button type="submit">Сохранить дату</button>
+        </form>
+    {% else %}
+        <p>Дата заказа: {{ order.orderdate }}</p>
+    {% endif %}
+    <h2>Состав заказа</h2>
+    <div class="table-scroll">
+        <table>
+            <thead>
+                <tr><th scope="col">Модель</th><th scope="col">Производитель</th><th scope="col">Исполнение</th><th scope="col">Количество</th><th scope="col">Цена за шт.</th>{% if is_shop_admin %}<th scope="col">Действия</th>{% endif %}</tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                    <tr>
+                        <td>{{ item.stockitemid.productnameid.productname }}</td>
+                        <td>{{ item.stockitemid.productnameid.productionid.production }}</td>
+                        <td>{{ item.stockitemid.variantid.variants }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.unit_price|floatformat:2 }} ₽</td>
+                        {% if is_shop_admin %}<td><a href="{% url 'order_item_delete' order.pk item.pk %}">Удалить позицию</a></td>{% endif %}
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="{% if is_shop_admin %}6{% else %}5{% endif %}">В заказе нет позиций.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p><strong>Итого: {{ total|floatformat:2 }} ₽</strong></p>
+    {% if is_shop_staff %}<p><a href="{% url 'order_delete' order.pk %}">Удалить весь заказ</a></p>{% endif %}
+{% endblock %}

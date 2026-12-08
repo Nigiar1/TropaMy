@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Магазин «Тропа»{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'catalog/style.css' %}">
+    <link rel="icon" href="{% static 'catalog/app.ico' %}">
+    {% block scripts %}{% endblock %}
+</head>
+<body>
+    <header class="catalog-header">
+        <a href="{% url 'products' %}"><img src="{% static 'catalog/logo.png' %}" alt="Каталог магазина Тропа"></a>
+        <h1>{% block heading %}Магазин «Тропа»{% endblock %}</h1>
+        <nav class="header-links" aria-label="Навигация по магазину">
+            {% if shop_user %}
+                <strong>{{ shop_user.lastname }} {{ shop_user.name }} {{ shop_user.surname }}</strong>
+                <a href="{% url 'cart' %}">Корзина</a>
+                {% if is_shop_staff %}<a href="{% url 'orders' %}">Заказы</a>{% endif %}
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="secondary" type="submit">Выйти</button>
+                </form>
+            {% else %}
+                <a class="button" href="{% url 'login' %}">Войти</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main>
+        {% for message in messages %}
+            <div class="notice {{ message.level_tag }}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">
+                {% if message.level_tag == 'error' %}
+                    <strong>⚠ Ошибка</strong>
+                {% else %}
+                    <strong>ⓘ Информация</strong>
+                {% endif %}
+                <p>{{ message }}</p>
+            </div>
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
